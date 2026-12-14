@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0b0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PulseClip" />
+  <title>PulseClip — Short Video App</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg-dark: #0b0b0f;
+      --bg-surface: #15161e;
+      --bg-card: #1c1d27;
+      --text-light: #ffffff;
+      --text-dim: #a1a3b1;
+      --border-dark: #2a2c3a;
+      --pink: #fe2c55;
+      --pink-hover: #e02448;
+      --cyan: #25f4ee;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      line-height: 1.45;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* Native App Shell Container */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: calc(100vh - 32px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dark);
+      border-radius: 24px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .app-shell.wide {
+      max-width: 680px;
+    }
+
+    /* Top App Bar with Install Trigger */
+    .top-app-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-dark);
+      margin-bottom: 18px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-name {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, var(--cyan), #ffffff 45%, var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .install-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, var(--pink), #ff4d70);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(254, 44, 85, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .install-chip:active {
+      transform: scale(0.96);
+    }
+
+    .install-chip.installed {
+      background: var(--bg-card);
+      color: var(--cyan);
+      border: 1px solid var(--border-dark);
+      box-shadow: none;
+    }
+
+    /* Unique Dual-Shadow App Logo */
+    .hero-logo-box {
+      text-align: center;
+      margin: 6px 0 20px;
+    }
+
+    .unique-logo {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      border-radius: 20px;
+      background: #0b0b0f;
+      border: 1px solid #2c2e3e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: -3px -3px 0px rgba(37, 244, 238, 0.75), 3px 3px 0px rgba(254, 44, 85, 0.85);
+    }
+
+    .hero-logo-box h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-logo-box p {
+      font-size: 0.88rem;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    /* Auth Buttons */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option {
+      width: 100%;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-dark);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-light);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .option:hover {
+      border-color: var(--cyan);
+      background: #232533;
+    }
+
+    .option-icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-label {
+      flex: 1;
+      text-align: center;
+      margin-right: 22px;
+    }
+
+    /* Credentials Form */
+    .form-panel {
+      margin-top: 12px;
+      padding: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-dark);
+      border-radius: var(--radius-md);
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border-dark);
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      background: var(--bg-dark);
+      color: var(--text-light);
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .form-submit {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: #0b0b0f;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .status-msg {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #ff6b81;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 14px 0 6px;
+      color: var(--text-dim);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-dark);
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 48px;
+      background: var(--pink);
+      color: #ffffff;
+      padding: 13px 16px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--pink-hover);
+    }
+
+    /* Video Feed Section */
+    .video-hub {
+      display: none;
+      flex: 1;
+    }
+
+    .video-hub.active {
+      display: block;
+    }
+
+    .user-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-dark);
+      border-radius: var(--radius-md);
+    }
+
+    .user-strip strong {
+      display: block;
+      font-size: 0.94rem;
+    }
+
+    .user-strip span {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .logout-btn {
+      background: var(--bg-dark);
+      color: var(--text-light);
+      border: 1px solid var(--border-dark);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .player-frame {
+      background: #000000;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-dark);
+    }
+
+    .player-frame video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: block;
+      background: #000;
+    }
+
+    .player-caption {
+      padding: 12px 14px;
+      background: var(--bg-card);
+    }
+
+    .player-caption h3 {
+      font-size: 1rem;
+      margin-bottom: 3px;
+    }
+
+    .player-caption p {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+    }
+
+    .add-video-bar {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr auto;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .add-video-bar input {
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-dark);
+      background: var(--bg-dark);
+      color: #fff;
+      font-size: 0.84rem;
+    }
+
+    .add-video-bar button {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--cyan);
+      color: #0b0b0f;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .playlist-title {
+      margin: 16px 0 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-dim);
+    }
+
+    .video-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .video-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-dark);
+      border-radius: var(--radius-md);
+      color: var(--text-light);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .video-item.active {
+      border-color: var(--pink);
+      background: rgba(254, 44, 85, 0.12);
+    }
+
+    .badge-pill {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--bg-dark);
+      color: var(--cyan);
+      font-size: 0.74rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .video-item.active .badge-pill {
+      background: var(--pink);
+      color: #fff;
+    }
+
+    .video-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .video-info strong {
+      display: block;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .video-info span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    /* Install Guide Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .install-sheet {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-dark);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .install-sheet h3 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+    }
+
+    .install-sheet ol {
+      padding-left: 18px;
+      color: var(--text-dim);
+      font-size: 0.88rem;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .app-footer {
+      text-align: center;
+      padding-top: 14px;
+      margin-top: 14px;
+      border-top: 1px solid var(--border-dark);
+      font-size: 0.88rem;
+      color: var(--text-dim);
+    }
+
+    .text-link {
+      color: var(--cyan);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 540px) {
+      .add-video-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell" id="appShell">
+    <div>
+      <!-- App Top Header with Install Button -->
+      <div class="top-app-bar">
+        <div class="brand-lockup">
+          <!-- Custom PulseClip SVG Logo (Cyan + Pink Dual-Layer Wave Play) -->
+          <svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="56" height="56" rx="16" fill="#0B0B0F" stroke="#2A2C3A" stroke-width="2"/>
+            <path d="M23 19L45 32L23 45V19Z" fill="#25F4EE" transform="translate(-2.5, -2)"/>
+            <path d="M23 19L45 32L23 45V19Z" fill="#FE2C55" transform="translate(2.5, 2)"/>
+            <path d="M23 19L45 32L23 45V19Z" fill="#FFFFFF"/>
+            <circle cx="47" cy="18" r="3.5" fill="#25F4EE"/>
+          </svg>
+          <span class="brand-name">PulseClip</span>
+        </div>
+
+        <button type="button" class="install-chip" id="installAppBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+          </svg>
+          <span id="installBtnText">Install App</span>
+        </button>
+      </div>
+
+      <!-- Auth Header -->
+      <header class="hero-logo-box" id="authHeader">
+        <div class="unique-logo" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+            <path d="M22 17L47 32L22 47V17Z" fill="#25F4EE" transform="translate(-3, -2)"/>
+            <path d="M22 17L47 32L22 47V17Z" fill="#FE2C55" transform="translate(3, 2)"/>
+            <path d="M22 17L47 32L22 47V17Z" fill="#FFFFFF"/>
+            <circle cx="48" cy="17" r="4" fill="#25F4EE"/>
+          </svg>
+        </div>
+        <h1 id="pageTitle">Log in to PulseClip</h1>
+        <p id="pageSubtitle">Installable video app • Watch & manage clips</p>
+      </header>
+
+      <!-- Logged-In Video Feed -->
+      <section class="video-hub" id="videoHub">
+        <div class="user-strip">
+          <div>
+            <strong id="welcomeUser">Welcome!</strong>
+            <span id="userMeta">Signed in</span>
+          </div>
+          <button type="button" class="logout-btn" id="logoutBtn">Log out</button>
+        </div>
+
+        <div class="player-frame">
+          <video id="mainVideoPlayer" controls playsinline preload="metadata"></video>
+          <div class="player-caption">
+            <h3 id="nowPlayingTitle">Select a video</h3>
+            <p id="nowPlayingDesc">Tap any video from the list below to start playback.</p>
+          </div>
+        </div>
+
+        <form class="add-video-bar" id="addVideoForm">
+          <input type="text" id="customTitle" placeholder="Clip title" required />
+          <input type="url" id="customUrl" placeholder="Direct .mp4 video URL" required />
+          <button type="submit">+ Add</button>
+        </form>
+
+        <div class="playlist-title">Up Next (<span id="playlistCount">0</span>)</div>
+        <div class="video-list" id="videoList"></div>
+      </section>
+
+      <!-- Auth Forms -->
+      <div id="authSection">
+        <div class="options-list">
+          <button type="button" class="option" id="googleBtn">
+            <span class="option-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5c-.2 1.3-1 2.4-2.1 3.1v2.6h3.4c2-1.8 3-4.5 3-7.5z"></path>
+                <path fill="#34A853" d="M12 22c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.7v2.7C4.4 19.7 7.9 22 12 22z"></path>
+                <path fill="#FBBC05" d="M6.2 13.6c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V6.9H2.7C2 8.4 1.6 10.1 1.6 12s.4 3.6 1.1 5.1l3.5-2.7z"></path>
+                <path fill="#EA4335" d="M12 6.1c1.5 0 2.9.5 4 1.5l3-3C17.2 2.9 14.8 2 12 2 7.9 2 4.4 4.3 2.7 6.9l3.5 2.7c.8-2.5 3.1-4.3 5.8-4.3z"></path>
+              </svg>
+            </span>
+            <span class="option-label">Continue with Google</span>
+          </button>
+        </div>
+
+        <form class="form-panel" id="credentialsForm" novalidate>
+          <div class="field" id="nameField" style="display: none;">
+            <label for="fullName">Full name</label>
+            <input id="fullName" type="text" placeholder="Enter your name" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="emailInput">Email</label>
+            <input id="emailInput" type="email" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="passwordInput">Password</label>
+            <div class="password-wrap">
+              <input id="passwordInput" type="password" placeholder="Minimum 6 characters" autocomplete="current-password" required />
+              <button type="button" class="toggle-pass" id="togglePass">Show</button>
+            </div>
+          </div>
+          <button type="submit" class="form-submit" id="submitBtn">Log in</button>
+          <p class="status-msg" id="formStatus" role="status"></p>
+        </form>
+
+        <div class="divider">OR</div>
+
+        <button type="button" class="btn-primary" id="guestBtn">Continue as guest</button>
+      </div>
+    </div>
+
+    <footer class="app-footer" id="footerSwitch">
+      Don’t have an account? <span class="text-link" id="modeSwitchLink">Sign up</span>
+    </footer>
+  </main>
+
+  <!-- Manual Install Instructions Modal (for iOS / fallback browsers) -->
+  <div class="modal-backdrop" id="installModal">
+    <div class="install-sheet">
+      <h3>Install PulseClip on your phone</h3>
+      <ol>
+        <li>Open your browser menu (<strong>⋮</strong> on Chrome/Android or <strong>Share ⬆</strong> on Safari/iPhone).</li>
+        <li>Tap <strong>“Add to Home screen”</strong> or <strong>“Install app”</strong>.</li>
+        <li>Confirm by tapping <strong>Install / Add</strong>—the PulseClip icon will appear on your home screen like a native app.</li>
+      </ol>
+      <button type="button" class="btn-primary" id="closeInstallModal">Got it</button>
+    </div>
+  </div>
+
+  <!-- Firebase Modular SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      updateProfile,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInAnonymously,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+
+    // Replace with your Firebase Console config
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    const defaultVideos = [
+      {
+        title: "Neon Night Drive — HD Clip",
+        duration: "0:15",
+        description: "Sample vertical-style high contrast video stream.",
+        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+      },
+      {
+        title: "Urban Escapes — Reel Preview",
+        duration: "0:15",
+        description: "Fast-loading MP4 test stream.",
+        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+      },
+      {
+        title: "Action Highlights — Demo",
+        duration: "1:00",
+        description: "Full-screen capable mobile video clip.",
+        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
+      }
+    ];
+
+    let videos = [...defaultVideos];
+    let currentVideoIndex = 0;
+    let isSignupMode = false;
+    let deferredInstallPrompt = null;
+
+    const appShell = document.getElementById("appShell");
+    const authHeader = document.getElementById("authHeader");
+    const authSection = document.getElementById("authSection");
+    const videoHub = document.getElementById("videoHub");
+    const footerSwitch = document.getElementById("footerSwitch");
+    const pageTitle = document.getElementById("pageTitle");
+    const nameField = document.getElementById("nameField");
+    const submitBtn = document.getElementById("submitBtn");
+    const formStatus = document.getElementById("formStatus");
+    const passwordInput = document.getElementById("passwordInput") 
